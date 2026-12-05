@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ميو</title>
@@ -578,115 +580,48 @@
       .winter-scene { height: 36dvh; min-height: 110px; }
       .book-controls { margin-top: 6px; }
     }
-    /* ========================================================= */
-/* تحسين المقاسات للطول والعرض ولكل الأجهزة */
-/* ========================================================= */
+ /* منع متصفح التلفون من تكبير الخطوط تلقائياً بالعرض */
+html, body {
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+  font-size: 16px;
+}
 
-/* إظهار مشهد الخلفية بالكامل بدون قص */
+/* تثبيت ظهور رسومات الخلفية بالكامل بدون اختفاء أو قص */
 .winter-scene {
-  height: auto;
-  min-height: 0;
-  max-height: 40dvh;
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 30vh !important;
+  z-index: 1 !important;
+  pointer-events: none;
 }
 .winter-scene svg {
-  width: 100%;
-  height: auto;
-  max-height: 40dvh;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
 }
 
-/* ضبط أحجام النصوص لتعتمد على أصغر بُعد (vmin) بدل العرض فقط */
-.engraved-title { font-size: clamp(0.95rem, 3.6vmin, 1.55rem); }
-.engraved-sub   { font-size: clamp(0.72rem, 2.3vmin, 0.98rem); }
-.page-title     { font-size: clamp(0.78rem, 2.4vmin, 1.15rem); }
-.page-text      { font-size: clamp(0.7rem, 2vmin, 0.94rem); line-height: 1.55; }
-.song-title-text { font-size: clamp(0.7rem, 1.9vmin, 0.9rem); }
-.song-note-text  { font-size: clamp(0.62rem, 1.6vmin, 0.8rem); }
-.countdown-title { font-size: clamp(0.95rem, 3.4vmin, 1.7rem); }
-.time-value      { font-size: clamp(1.1rem, 4.2vmin, 2.2rem); }
-.time-label      { font-size: clamp(0.68rem, 1.8vmin, 0.85rem); }
-.control-btn     { font-size: clamp(0.72rem, 2vmin, 0.92rem); }
-
-/* الغيوم والطائرين بحجم متناسب */
-.trio-flight { width: clamp(110px, 24vmin, 280px); }
-.cloud-1 { width: clamp(90px, 18vmin, 150px); }
-.cloud-2 { width: clamp(75px, 14vmin, 115px); }
-.cloud-3 { width: clamp(85px, 16vmin, 135px); }
-
-/* وضع التلفون بالعرض (Landscape) */
-@media (max-height: 560px) and (orientation: landscape) {
-  body {
-    padding: 4px 10px;
-    justify-content: center;
+/* وضع التلفون بالعرض: تصغير جذري لكل الخطوط والعناصر */
+@media (orientation: landscape) and (max-height: 600px) {
+  html {
+    font-size: 10px !important; /* يصغر كل النصوص بالصفحة دفعة واحدة */
   }
-
-  /* تصغير الدفتر المغلق حتى تبين الخلفية */
+  .winter-scene {
+    height: 36vh !important;
+  }
   .notebook-cover {
-    width: clamp(120px, 34dvh, 185px);
-    height: clamp(160px, 48dvh, 245px);
-    padding: 14px 12px 14px 24px;
-    border-width: 3.5px;
+    transform: scale(0.75);
   }
-  .notebook-cover.is-back {
-    padding: 14px 24px 14px 12px;
-  }
-  .notebook-cover::after { inset: 8px 8px 8px 20px; border-width: 2px; }
-  .notebook-cover.is-back::after { inset: 8px 20px 8px 8px; }
-  .spiral-binding { left: -14px; top: 14px; bottom: 14px; }
-  .spiral-binding.on-right { right: -14px; left: auto; }
-  .ring { width: 26px; height: 10px; border-width: 2.5px; }
-  .ring::after { width: 8px; height: 8px; right: -7px; }
-  .spiral-binding.on-right .ring::after { left: -7px; right: auto; }
-  .back-hint { margin-top: 8px; padding: 4px 12px; font-size: 0.75rem; }
-
-  /* تصغير الدفتر المفتوح بالعرض */
   .open-book-container {
-    width: min(84vw, 660px);
-  }
-  .open-book-frame {
-    padding: 6px;
-    border-width: 3.5px;
+    width: 82vw !important;
+    max-width: 620px !important;
   }
   .book-page {
-    height: clamp(190px, 66dvh, 300px);
-    padding: 8px 14px;
-    border-width: 2.5px;
+    height: 62vh !important;
+    padding: 8px 12px !important;
   }
-  .page-content { gap: 5px; }
-  .page-title { font-size: 0.82rem; padding-bottom: 2px; }
-  .message-box { padding: 6px 8px; border-width: 2px; }
-  .page-text { font-size: 0.72rem; line-height: 1.45; }
-
-  /* الصورة وصندوق الأغنية */
-  .photo-card { padding: 4px 4px 8px; border-width: 2px; }
-  .photo-card img { max-height: 24dvh; }
-  .photo-placeholder { width: 110px; height: 22dvh; font-size: 0.65rem; }
-  .song-card { padding: 4px 7px; gap: 6px; border-width: 2px; }
-  .album-vinyl-wrap { width: 52px; height: 36px; }
-  .album-cover { width: 36px; height: 36px; }
-  .vinyl-disc { width: 32px; height: 32px; }
-  .song-title-text { font-size: 0.7rem; }
-  .song-note-text { font-size: 0.62rem; }
-  .page-number { font-size: 0.65rem; }
-
-  /* العداد التنازلي بالعرض */
-  .countdown-card { padding: 10px 14px; max-width: 440px; }
-  .countdown-title { font-size: 0.95rem; margin-bottom: 8px; }
-  .countdown-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .time-box { padding: 6px 4px; border-width: 2.5px; }
-  .time-value { font-size: 1.15rem; }
-  .time-label { font-size: 0.68rem; }
-
-  /* أزرار التحكم ومشهد الخلفية */
-  .book-controls { margin-top: 6px; gap: 6px; }
-  .control-btn, .page-indicator-pill { padding: 4px 10px; font-size: 0.72rem; border-width: 2.5px; }
-  .winter-scene, .winter-scene svg { max-height: 38dvh; }
-}
-
-/* وضع التلفون بالطول (Portrait) */
-@media (max-width: 680px) and (orientation: portrait) {
-  .open-book-container { width: 96vw; }
-  .book-page { height: clamp(270px, 56dvh, 430px); }
-  .winter-scene, .winter-scene svg { max-height: 30dvh; }
 }
   </style>
 </head>
