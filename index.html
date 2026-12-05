@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ميو</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #050914 0%, #0c1730 48%, #182b52 100%);
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      padding: clamp(6px, 1.8vw, 18px);
+    }
+
+    #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+    .stars-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.75;
+      background-image:
+        radial-gradient(2px 2px at 12% 15%, #fff, transparent),
+        radial-gradient(2px 2px at 28% 8%, #ffe8a3, transparent),
+        radial-gradient(1.5px 1.5px at 45% 22%, #fff, transparent),
+        radial-gradient(2px 2px at 67% 12%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 82% 25%, #ffe8a3, transparent),
+        radial-gradient(2px 2px at 91% 10%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 20% 34%, #fff, transparent),
+        radial-gradient(2px 2px at 74% 36%, #fff, transparent);
+    }
+
+    .clouds-layer { position: fixed; top: 0; left: 0; width: 100%; height: 40%; pointer-events: none; z-index: 1; overflow: hidden; }
+    .cloud { position: absolute; opacity: 0.7; animation: driftCloud linear infinite; }
+    .cloud-1 { top: 6%; width: 150px; left: -180px; animation-duration: 42s; }
+    .cloud-2 { top: 18%; width: 115px; left: -140px; animation-duration: 32s; animation-delay: -14s; }
+    .cloud-3 { top: 10%; width: 135px; left: -160px; animation-duration: 37s; animation-delay: -24s; }
+    @keyframes driftCloud { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 260px)); } }
+
+    .flyers-layer { position: fixed; top: 4%; left: 0; width: 100%; height: 36%; pointer-events: none; z-index: 3; overflow: hidden; }
+    .trio-flight { position: absolute; top: 10%; left: -340px; width: clamp(140px, 26vw, 300px); animation: flyAcross 18s linear infinite; }
+    .trio-bob { animation: bobbing 2.4s ease-in-out infinite alternate; }
+    @keyframes flyAcross {
+      0% { transform: translateX(0) translateY(15px); }
+      50% { transform: translateX(calc(50vw + 180px)) translateY(-18px); }
+      100% { transform: translateX(calc(100vw + 380px)) translateY(8px); }
+    }
+    @keyframes bobbing { 0% { transform: translateY(0) rotate(-2deg); } 100% { transform: translateY(-9px) rotate(2deg); } }
+
+    .winter-scene {
+      position: fixed; bottom: 0; left: 0; width: 100%;
+      height: 42dvh; min-height: 150px; max-height: 390px;
+      pointer-events: none; z-index: 2; display: flex; align-items: flex-end; justify-content: center;
+    }
+    .winter-scene svg { width: 100%; height: 100%; display: block; }
+
+    .twinkle-1 { animation: twinkle 1.6s ease-in-out infinite alternate; }
+    .twinkle-2 { animation: twinkle 1.6s ease-in-out 0.5s infinite alternate; }
+    .twinkle-3 { animation: twinkle 1.6s ease-in-out 1s infinite alternate; }
+    @keyframes twinkle { 0% { opacity: 0.35; } 100% { opacity: 1; filter: drop-shadow(0 0 7px currentColor); } }
+
+    .party-slide { animation: partySlide 2.2s ease-in-out infinite alternate; }
+    .party-dance { animation: partyDance 1.4s ease-in-out infinite alternate; transform-origin: center bottom; transform-box: fill-box; }
+    .kevin-laugh { animation: kevinLaugh 0.9s ease-in-out infinite alternate; transform-origin: center bottom; transform-box: fill-box; }
+    .burglar-peek { animation: burglarPeek 2.4s ease-in-out infinite alternate; transform-origin: center bottom; transform-box: fill-box; }
+    .cat-breathe { animation: catBreathe 2.6s ease-in-out infinite alternate; transform-origin: center bottom; transform-box: fill-box; }
+    .sleep-z { animation: floatZ 2.6s ease-in-out infinite; }
+    .sleep-z-2 { animation: floatZ 2.6s ease-in-out 1.1s infinite; }
+    @keyframes partySlide { 0% { transform: translateX(-14px); } 100% { transform: translateX(14px); } }
+    @keyframes partyDance { 0% { transform: rotate(-9deg) translateY(0); } 100% { transform: rotate(9deg) translateY(-3px); } }
+    @keyframes kevinLaugh { 0% { transform: translateY(0); } 100% { transform: translateY(-2.5px); } }
+    @keyframes burglarPeek { 0% { transform: rotate(-2deg); } 100% { transform: rotate(2.5deg); } }
+    @keyframes catBreathe { 0% { transform: scaleY(1); } 100% { transform: scaleY(1.06); } }
+    @keyframes floatZ {
+      0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+      40% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(8px, -16px) scale(1.1); }
+    }
+
+    /* ========================================= */
+    /* الدفتر المغلق (واجهة وظهر بكتابة محفورة) */
+    /* ========================================= */
+    .center-stage {
+      position: relative; z-index: 10; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; perspective: 1600px; width: 100%; max-width: 100%;
+    }
+
+    .notebook-wrapper, .back-cover-wrapper {
+      position: relative; cursor: pointer;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      direction: ltr; user-select: none;
+    }
+    .notebook-wrapper:hover, .back-cover-wrapper:hover { transform: scale(1.04) rotate(-1.5deg); }
+    .notebook-wrapper:active, .back-cover-wrapper:active { transform: scale(0.97); }
+    .notebook-wrapper.opening { pointer-events: none; transform: scaleX(1.35) scaleY(1.04); opacity: 0; }
+    .hidden { display: none !important; }
+
+    .back-cover-wrapper { animation: backCoverReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes backCoverReveal {
+      0% { opacity: 0; transform: rotateY(-85deg) scale(0.88); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    .notebook-cover {
+      position: relative;
+      width: clamp(175px, min(54vw, 44dvh), 285px);
+      height: clamp(235px, min(72vw, 60dvh), 385px);
+      background: linear-gradient(155deg, #64acec 0%, #5299da 55%, #4688c7 100%);
+      border: 5px solid #1a1a1a;
+      border-radius: 14px 28px 28px 14px;
+      box-shadow: 11px 11px 0 #090d16, inset 0 2px 6px rgba(255,255,255,0.28);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 26px 22px 26px 40px; text-align: center; direction: rtl;
+    }
+    .notebook-cover::after {
+      content: ""; position: absolute; inset: 14px 14px 14px 34px;
+      border: 3px dashed rgba(15, 45, 85, 0.3); border-radius: 16px; pointer-events: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+
+    /* ظهر الدفتر */
+    .notebook-cover.is-back {
+      border-radius: 28px 14px 14px 28px;
+      padding: 26px 40px 26px 22px;
+      background: linear-gradient(155deg, #569ad8 0%, #4483bf 100%);
+    }
+    .notebook-cover.is-back::after { inset: 14px 34px 14px 14px; }
+
+    /* تأثير الحفر المباشر على جلد الدفتر (Debossed / Engraved) */
+    .engraved-content {
+      position: relative; z-index: 2; width: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .engraved-line {
+      width: 58%; height: 2px; margin: 10px auto;
+      background: rgba(14, 42, 78, 0.38);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+      border-radius: 2px;
+    }
+    .engraved-title {
+      font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+      font-weight: 800;
+      color: rgba(16, 48, 86, 0.72);
+      text-shadow: 0 1.5px 0 rgba(255, 255, 255, 0.48), 0 -1.5px 1.5px rgba(0, 0, 0, 0.35);
+      line-height: 1.45;
+    }
+    .engraved-sub {
+      font-size: clamp(0.82rem, 2.1vw, 1rem);
+      font-weight: 700;
+      color: rgba(16, 48, 86, 0.66);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42), 0 -1px 1px rgba(0, 0, 0, 0.32);
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    .back-hint {
+      margin-top: 14px; padding: 7px 16px; background: #fffdf7; color: #1a1a1a;
+      border: 3px solid #1a1a1a; border-radius: 12px; box-shadow: 4px 4px 0 #090d16;
+      font-size: 0.9rem; font-weight: 800; cursor: pointer;
+    }
+
+    .spiral-binding { position: absolute; left: -20px; top: 24px; bottom: 24px; display: flex; flex-direction: column; justify-content: space-between; z-index: 2; }
+    .spiral-binding.on-right { left: auto; right: -20px; }
+    .ring {
+      position: relative; width: 40px; height: 15px; background: #d9e2ec;
+      border: 3.5px solid #1a1a1a; border-radius: 20px; box-shadow: inset 0 3px 0 #fff;
+    }
+    .ring::after {
+      content: ""; position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
+      width: 13px; height: 13px; background: #1a1a1a; border-radius: 50%;
+    }
+    .spiral-binding.on-right .ring::after { right: auto; left: -11px; }
+
+    /* ===================================================== */
+    /* الدفتر المفتوح + أنيميشن التقليب ثلاثي الأبعاد */
+    /* ===================================================== */
+    .open-book-container { display: none; width: min(97vw, 900px); position: relative; z-index: 12; direction: ltr; }
+    .open-book-container.visible { display: block; }
+
+    .open-book-frame {
+      position: relative; background: #5ba4e5; border: 5px solid #1a1a1a; border-radius: 22px;
+      padding: clamp(6px, 1.4vw, 14px); box-shadow: 10px 10px 0 #090d16;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      perspective: 1800px; transform-style: preserve-3d;
+      animation: frameRevealFromCenter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes frameRevealFromCenter { 0% { opacity: 0; transform: scaleX(0.25) scaleY(0.92); } 100% { opacity: 1; transform: scaleX(1) scaleY(1); } }
+
+    .book-page {
+      position: relative;
+      height: clamp(265px, 66dvh, 505px);
+      background-color: #f7fbff;
+      background-image:
+        linear-gradient(to right, rgba(147, 197, 253, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(147, 197, 253, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 3.5px solid #1a1a1a; backface-visibility: hidden;
+      display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .page-left {
+      border-radius: 14px 4px 4px 14px; border-right-width: 2px; transform-origin: right center;
+      animation: unfoldLeftPage 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      padding: clamp(10px, 2vw, 22px) clamp(16px, 3vw, 32px) clamp(10px, 1.8vw, 18px) clamp(10px, 1.8vw, 20px);
+    }
+    .page-right {
+      border-radius: 4px 14px 14px 4px; border-left-width: 2px; transform-origin: left center;
+      animation: unfoldRightPage 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      padding: clamp(10px, 2vw, 22px) clamp(10px, 1.8vw, 20px) clamp(10px, 1.8vw, 18px) clamp(16px, 3vw, 32px);
+    }
+    @keyframes unfoldLeftPage { 0% { transform: rotateY(82deg); filter: brightness(0.85); } 100% { transform: rotateY(0); filter: brightness(1); } }
+    @keyframes unfoldRightPage { 0% { transform: rotateY(-82deg); filter: brightness(0.85); } 100% { transform: rotateY(0); filter: brightness(1); } }
+
+    .flip-leaf {
+      position: absolute; top: clamp(6px, 1.4vw, 14px); bottom: clamp(6px, 1.4vw, 14px);
+      width: calc(50% - clamp(6px, 1.4vw, 14px)); z-index: 20; pointer-events: none;
+      display: none; transform-style: preserve-3d; border: 3.5px solid #1a1a1a;
+      background: linear-gradient(90deg, #e2eefc 0%, #fff 50%, #dbeafe 100%);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .flip-leaf.flip-next { display: block; left: clamp(6px, 1.4vw, 14px); border-radius: 14px 4px 4px 14px; transform-origin: right center; animation: flipPageNext 0.62s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards; }
+    .flip-leaf.flip-prev { display: block; right: clamp(6px, 1.4vw, 14px); border-radius: 4px 14px 14px 4px; transform-origin: left center; animation: flipPagePrev 0.62s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards; }
+    @keyframes flipPageNext { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); filter: brightness(0.76); } 100% { transform: rotateY(180deg); } }
+    @keyframes flipPagePrev { 0% { transform: rotateY(0); } 50% { transform: rotateY(-90deg); filter: brightness(0.76); } 100% { transform: rotateY(-180deg); } }
+
+    /* ===================================================== */
+    /* ثيمات الصفحات الـ 7 */
+    /* ===================================================== */
+    /* 1. المهندسين (أزرق مخطط صافي مثل النسخة الأولى) */
+    .open-book-frame[data-theme="engineer"] .book-page {
+      background-color: #1648a8;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255,255,255,0.38) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.38) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px; color: #fff;
+    }
+    .open-book-frame[data-theme="engineer"] .page-title { color: #fde047; border-bottom-color: rgba(253,224,71,0.75); }
+    .open-book-frame[data-theme="engineer"] .message-box { background: rgba(11,31,79,0.72); border-color: #93c5fd; color: #f8fafc; }
+    .open-book-frame[data-theme="engineer"] .song-card { background: rgba(15,38,94,0.85); border-color: #fde047; color: #fff; }
+    .open-book-frame[data-theme="engineer"] .page-number { color: #bfdbfe; }
+
+    /* 2. كاتشان (خلفية بيجي دافئة مع لمسة كوميكس) */
+    .open-book-frame[data-theme="kacchan"] .book-page {
+      background-color: #f4e6cc;
+      background-image:
+        radial-gradient(rgba(234, 88, 12, 0.14) 1.5px, transparent 1.5px),
+        linear-gradient(135deg, rgba(249, 115, 22, 0.08) 0%, transparent 50%, rgba(220, 38, 38, 0.08) 100%);
+      background-size: 18px 18px, 100% 100%;
+      color: #291d14;
+    }
+    .open-book-frame[data-theme="kacchan"] .page-title { color: #c2410c; border-bottom-color: #f97316; }
+    .open-book-frame[data-theme="kacchan"] .message-box { background: rgba(255, 250, 240, 0.9); border-color: #ea580c; color: #291d14; }
+    .open-book-frame[data-theme="kacchan"] .song-card { background: #fff7ed; border-color: #ea580c; color: #291d14; }
+    .open-book-frame[data-theme="kacchan"] .page-number { color: #9a3412; }
+
+    /* 3. سماء ليلية شتوية + بيت كيفين وهوم ألون */
+    .open-book-frame[data-theme="homealone"] .book-page {
+      background-color: #0d1c3d;
+      background-image:
+        radial-gradient(2px 2px at 14% 16%, #ffffff, transparent),
+        radial-gradient(2px 2px at 32% 10%, #ffe8a3, transparent),
+        radial-gradient(1.5px 1.5px at 58% 22%, #ffffff, transparent),
+        radial-gradient(2px 2px at 84% 14%, #ffe8a3, transparent),
+        radial-gradient(1.5px 1.5px at 72% 38%, #ffffff, transparent),
+        linear-gradient(180deg, #060c1d 0%, #0e1e42 52%, #1b3668 100%);
+      color: #f8fafc;
+    }
+    .open-book-frame[data-theme="homealone"] .page-title { color: #fde047; border-bottom-color: #ef4444; }
+    .open-book-frame[data-theme="homealone"] .message-box { background: rgba(12, 23, 48, 0.78); border-color: #93c5fd; color: #f8fafc; }
+    .open-book-frame[data-theme="homealone"] .song-card { background: rgba(18, 34, 68, 0.88); border-color: #fde047; color: #fff; }
+    .open-book-frame[data-theme="homealone"] .page-number { color: #bfdbfe; }
+
+    /* 4. هاري بوتر (خلفية فيها وشاح غريفندور الأحمر والذهبي) */
+    .open-book-frame[data-theme="harrypotter"] .book-page {
+      background-color: #2a121b;
+      background-image:
+        repeating-linear-gradient(
+          -35deg,
+          rgba(127, 29, 29, 0.55) 0px,
+          rgba(127, 29, 29, 0.55) 28px,
+          rgba(217, 155, 38, 0.36) 28px,
+          rgba(217, 155, 38, 0.36) 38px,
+          rgba(127, 29, 29, 0.55) 38px,
+          rgba(127, 29, 29, 0.55) 44px,
+          rgba(217, 155, 38, 0.36) 44px,
+          rgba(217, 155, 38, 0.36) 54px
+        ),
+        radial-gradient(circle at center, rgba(24, 10, 18, 0.2), rgba(20, 8, 14, 0.65));
+      color: #fef3c7;
+    }
+    .open-book-frame[data-theme="harrypotter"] .page-title { color: #fcd34d; border-bottom-color: #f59e0b; }
+    .open-book-frame[data-theme="harrypotter"] .message-box { background: rgba(36, 13, 21, 0.85); border-color: #fbbf24; color: #fef3c7; }
+    .open-book-frame[data-theme="harrypotter"] .song-card { background: rgba(30, 11, 18, 0.92); border-color: #fbbf24; color: #fef3c7; }
+    .open-book-frame[data-theme="harrypotter"] .page-number { color: #fcd34d; }
+
+    /* 5. ثيم غامق + القطة السوداء (فقاعة كلام طالعة من القطة) */
+    .open-book-frame[data-theme="darkcat"] .book-page {
+      background-color: #0b0f19;
+      background-image:
+        radial-gradient(1.5px 1.5px at 18% 20%, #e2e8f0, transparent),
+        radial-gradient(2px 2px at 80% 30%, #cbd5e1, transparent),
+        radial-gradient(1.5px 1.5px at 35% 78%, #94a3b8, transparent);
+      color: #e2e8f0;
+    }
+    .open-book-frame[data-theme="darkcat"] .page-title { color: #f8fafc; border-bottom-color: #64748b; }
+    .open-book-frame[data-theme="darkcat"] .song-card { background: rgba(15,23,42,0.92); border-color: #cbd5e1; color: #f8fafc; }
+    .open-book-frame[data-theme="darkcat"] .page-number { color: #94a3b8; }
+
+    /* فقاعة كلام القطة في الصفحة 5 */
+    .cat-speech-wrap {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+      position: relative; z-index: 3; min-height: 0;
+    }
+    .cat-speech-bubble {
+      position: relative; background: #f8fafc; color: #0f172a;
+      border: 3px solid #1a1a1a; border-radius: 18px;
+      padding: clamp(9px, 1.5vw, 14px);
+      box-shadow: 4px 4px 0 #334155;
+    }
+    .cat-speech-bubble::after {
+      content: ""; position: absolute; bottom: -14px; left: 32px;
+      border-width: 14px 12px 0 0; border-style: solid;
+      border-color: #f8fafc transparent transparent transparent;
+    }
+    .cat-speech-bubble::before {
+      content: ""; position: absolute; bottom: -19px; left: 29px;
+      border-width: 18px 16px 0 0; border-style: solid;
+      border-color: #1a1a1a transparent transparent transparent;
+    }
+    .cat-speaker-icon {
+      width: clamp(54px, 9vw, 72px); height: clamp(54px, 9vw, 72px);
+      align-self: flex-end; margin-left: 10px;
+      filter: drop-shadow(0 0 2px #fff) drop-shadow(2px 3px 2px rgba(0,0,0,0.4));
+    }
+
+    /* 6. أحمر داكن برغندي + أونو + شنطة مدرسة + أسوار قلب نصين */
+    .open-book-frame[data-theme="burgundy"] .book-page {
+      background: linear-gradient(155deg, #4a0b1a 0%, #6b0f26 55%, #3d0814 100%);
+      color: #fff1f2;
+    }
+    .open-book-frame[data-theme="burgundy"] .page-title { color: #fecdd3; border-bottom-color: #fb7185; }
+    .open-book-frame[data-theme="burgundy"] .message-box { background: rgba(65,10,24,0.82); border-color: #fda4af; color: #ffe4e6; }
+    .open-book-frame[data-theme="burgundy"] .song-card { background: rgba(48,7,17,0.9); border-color: #fb7185; color: #fff1f2; }
+    .open-book-frame[data-theme="burgundy"] .page-number { color: #fda4af; }
+
+    /* 7. بنفسجي دافئ بنقشة خلفية ناعمة + روز وكاميليا مفصولين + باندا نايم */
+    .open-book-frame[data-theme="warmpurple"] .book-page {
+      background-color: #4c236e;
+      background-image:
+        radial-gradient(rgba(240, 171, 252, 0.2) 1.5px, transparent 1.5px),
+        radial-gradient(circle at 20% 25%, rgba(251, 146, 60, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(244, 114, 182, 0.2), transparent 50%),
+        linear-gradient(155deg, #3b1d5a 0%, #5b2c82 52%, #7a3b8c 100%);
+      background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
+      color: #fdf4ff;
+    }
+    .open-book-frame[data-theme="warmpurple"] .page-title { color: #fde68a; border-bottom-color: #f0abfc; }
+    .open-book-frame[data-theme="warmpurple"] .message-box { background: rgba(46,16,74,0.78); border-color: #f0abfc; color: #fae8ff; }
+    .open-book-frame[data-theme="warmpurple"] .song-card { background: rgba(38,14,62,0.88); border-color: #fde68a; color: #fdf4ff; }
+    .open-book-frame[data-theme="warmpurple"] .page-number { color: #f5d0fe; }
+
+    /* ===================================================== */
+    /* محتوى الصفحات: صورة متكيفة + رسالة + غلاف وريكورد دوار */
+    /* ===================================================== */
+    .page-content {
+      display: none; flex-direction: column; justify-content: space-between;
+      gap: clamp(6px, 1.3dvh, 12px); height: 100%; direction: rtl; text-align: right; position: relative; z-index: 2;
+    }
+    .open-book-frame.unlocked .page-content { display: flex; }
+    .open-book-frame.unlocked .countdown-layer { display: none; }
+
+    .stickers-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+    .sticker-item {
+      position: absolute; user-select: none; display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(2px 3px 2px rgba(0,0,0,0.36));
+    }
+    .sticker-item svg, .sticker-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .page-title {
+      font-size: clamp(0.88rem, 2.1vw, 1.2rem); font-weight: 800;
+      border-bottom: 2.5px dashed rgba(255,255,255,0.45); padding-bottom: 4px; position: relative; z-index: 3;
+    }
+
+    /* إطار الصورة يتغير حجمه تلقائياً حسب حجم وأبعاد الصورة */
+    .photo-card {
+      position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      align-self: center; width: fit-content; max-width: 100%;
+      background: #fff; border: 3px solid #1a1a1a; border-radius: 12px; padding: 6px 6px 12px;
+      box-shadow: 5px 5px 0 rgba(0,0,0,0.28); transform: rotate(-1.2deg); z-index: 3;
+    }
+    .photo-card::before {
+      content: ""; position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(2deg);
+      width: 52px; height: 13px; background: rgba(253,224,71,0.82); border: 2px solid rgba(26,26,26,0.35); border-radius: 3px;
+    }
+    .photo-card img {
+      display: block; width: auto; height: auto; max-width: 100%;
+      max-height: clamp(95px, 28dvh, 230px); object-fit: contain; border-radius: 6px; border: 2px solid #1a1a1a;
+    }
+    .photo-placeholder {
+      width: clamp(110px, 26vw, 210px); height: clamp(88px, 20dvh, 155px);
+      border-radius: 6px; border: 2.5px dashed #94a3b8; background: #f1f5f9; color: #475569;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; font-size: clamp(0.7rem, 1.5vw, 0.85rem); font-weight: 700; text-align: center; padding: 8px;
+    }
+
+    .message-box {
+      border: 3px solid #1a1a1a; border-radius: 14px; padding: clamp(8px, 1.4vw, 13px);
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.22); flex: 1; display: flex; flex-direction: column;
+      justify-content: center; position: relative; z-index: 3; min-height: 0;
+    }
+    .page-text { font-size: clamp(0.76rem, 1.65vw, 0.96rem); font-weight: 700; line-height: 1.7; white-space: pre-line; }
+
+    /* صندوق الأغنية: غلاف تختاره من الكود يخرج منه الريكورد ويدور + كلامك من الكود */
+    .song-card {
+      display: flex; align-items: center; gap: clamp(8px, 1.4vw, 12px);
+      border: 3px solid #1a1a1a; border-radius: 16px;
+      padding: clamp(6px, 1vw, 10px) clamp(8px, 1.2vw, 12px);
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.28); position: relative; z-index: 5; direction: rtl;
+    }
+    .album-vinyl-wrap {
+      position: relative; width: clamp(64px, 10vw, 88px); height: clamp(46px, 7.2vw, 62px);
+      flex-shrink: 0; direction: ltr;
+    }
+    .vinyl-disc {
+      position: absolute; top: 50%; right: 0; transform: translateY(-50%);
+      width: clamp(42px, 6.6vw, 56px); height: clamp(42px, 6.6vw, 56px); border-radius: 50%;
+      background: radial-gradient(circle at center, #fff 0 3.5px, #e11d48 3.5px 12px, #111827 12px 15px, #1f2937 15px 19px, #111827 19px 23px, #27272a 23px 26px, #09090b 26px);
+      border: 2px solid #1a1a1a; box-shadow: 0 3px 8px rgba(0,0,0,0.4); z-index: 1;
+    }
+    .vinyl-disc.spinning { animation: spinVinyl 3s linear infinite; }
+    @keyframes spinVinyl { from { transform: translateY(-50%) rotate(0deg); } to { transform: translateY(-50%) rotate(360deg); } }
+
+    .album-cover {
+      position: relative; z-index: 2; width: clamp(46px, 7.2vw, 62px); height: clamp(46px, 7.2vw, 62px);
+      border-radius: 8px; border: 2.5px solid #1a1a1a; overflow: hidden;
+      background: linear-gradient(135deg, #334155, #1e293b); box-shadow: 3px 0 8px rgba(0,0,0,0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .album-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .song-text-area { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .song-title-text {
+      font-size: clamp(0.76rem, 1.55vw, 0.92rem); font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .song-note-text {
+      font-size: clamp(0.68rem, 1.35vw, 0.82rem); font-weight: 700;
+      opacity: 0.88; line-height: 1.45; white-space: pre-line;
+    }
+
+    .page-number { font-size: 0.78rem; font-weight: 800; text-align: center; position: relative; z-index: 3; }
+
+    .center-spiral {
+      position: absolute; top: 22px; bottom: 22px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; justify-content: space-between; z-index: 22; pointer-events: none;
+    }
+    .center-ring {
+      position: relative; width: clamp(26px, 4.2vw, 46px); height: clamp(9px, 1.4vw, 13px);
+      background: #d9e2ec; border: 3px solid #1a1a1a; border-radius: 20px; box-shadow: inset 0 2px 0 #fff;
+    }
+    .center-ring::before, .center-ring::after {
+      content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+      width: 8px; height: 8px; background: #1a1a1a; border-radius: 50%;
+    }
+    .center-ring::before { left: -6px; }
+    .center-ring::after { right: -6px; }
+
+    /* العداد التنازلي */
+    .countdown-layer { position: absolute; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 14px; direction: rtl; }
+    .countdown-card {
+      width: 100%; max-width: 560px; background: rgba(255,253,247,0.95); backdrop-filter: blur(4px);
+      border: 4px solid #1a1a1a; border-radius: 22px; box-shadow: 8px 8px 0 #1a1a1a;
+      padding: clamp(14px, 3vw, 28px) clamp(12px, 2.5vw, 24px); text-align: center;
+      opacity: 0; transform: scale(0.82) translateY(16px); animation: popCountdown 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+    }
+    @keyframes popCountdown { to { opacity: 1; transform: scale(1) translateY(0); } }
+    .target-date-pill {
+      display: inline-block; background: #dbeafe; color: #1e3a8a; border: 3px solid #1a1a1a;
+      border-radius: 999px; padding: 5px 16px; font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; box-shadow: 3px 3px 0 #1a1a1a;
+    }
+    .countdown-title { font-size: clamp(1.1rem, 3.2vw, 1.8rem); font-weight: 800; color: #1a1a1a; margin-bottom: 16px; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: ltr; }
+    .time-box {
+      background: #fff; border: 3.5px solid #1a1a1a; border-radius: 14px; padding: 12px 6px;
+      box-shadow: 4px 4px 0 #5ba4e5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .time-value { font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 800; color: #1a1a1a; line-height: 1.1; }
+    .time-label { margin-top: 4px; font-size: 0.85rem; font-weight: 700; color: #475569; }
+    .countdown-done-msg {
+      display: none; margin-top: 14px; font-size: 1.15rem; font-weight: 800; color: #15803d;
+      background: #dcfce7; border: 3px solid #1a1a1a; border-radius: 14px; padding: 10px;
+    }
+
+    .book-controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: clamp(8px, 1.6dvh, 14px); direction: rtl; }
+    .page-indicator-pill {
+      display: none; padding: 7px 14px; font-size: clamp(0.78rem, 1.8vw, 0.9rem); font-weight: 800;
+      background: #1e293b; color: #fff; border: 3px solid #1a1a1a; border-radius: 999px; box-shadow: 3px 3px 0 #090d16;
+    }
+    .page-indicator-pill.show { display: inline-block; }
+    .control-btn {
+      padding: clamp(6px, 1.2dvh, 9px) clamp(12px, 2.4vw, 20px);
+      font-size: clamp(0.8rem, 1.9vw, 0.95rem); font-weight: 800;
+      background: #fffdf7; color: #1a1a1a; border: 3px solid #1a1a1a; border-radius: 12px;
+      box-shadow: 4px 4px 0 #090d16; cursor: pointer;
+    }
+    .control-btn.nav-btn { display: none; background: #5ba4e5; color: #fff; }
+    .control-btn.nav-btn.show { display: inline-block; }
+    .control-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .control-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #090d16; }
+
+    /* نافذة الأسئلة */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(5,9,20,0.72); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      width: 100%; max-width: 440px; max-height: 92dvh; overflow-y: auto;
+      background: #fffdf7; border: 4px solid #1a1a1a; border-radius: 24px;
+      box-shadow: 10px 10px 0 #090d16; padding: 24px 20px 20px; position: relative;
+      animation: popUp 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes popUp { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .close-btn {
+      position: absolute; top: 12px; left: 12px; width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid #1a1a1a; background: #ff7b7b; color: #1a1a1a; font-size: 1rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .step-indicator { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    .step-dot { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid #1a1a1a; background: #e2e8f0; transition: all 0.25s ease; }
+    .step-dot.active { width: 32px; border-radius: 999px; background: #5ba4e5; }
+    .step-dot.done { background: #22c55e; }
+    .step-counter { text-align: center; font-size: 0.9rem; font-weight: 700; color: #555; margin-bottom: 10px; }
+    .question-step { display: none; animation: slideStep 0.25s ease; }
+    .question-step.active { display: block; }
+    @keyframes slideStep { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+    .question-step label { display: block; font-size: clamp(1rem, 3vw, 1.25rem); font-weight: 800; color: #1a1a1a; margin-bottom: 12px; text-align: center; line-height: 1.5; }
+    .question-step input { width: 100%; padding: 12px 14px; border: 3px solid #1a1a1a; border-radius: 14px; background: #fff; font-size: 1rem; outline: none; }
+    .question-step input:focus { background: #eef7ff; }
+    .question-step input.error { border-color: #dc2626; background: #fef2f2; animation: shake 0.3s ease; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .error-msg { color: #dc2626; font-size: 0.88rem; font-weight: 700; margin-top: 8px; min-height: 20px; text-align: center; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn { flex: 1; padding: 11px 14px; font-size: 1rem; font-weight: 800; border: 3px solid #1a1a1a; border-radius: 14px; box-shadow: 4px 4px 0 #1a1a1a; cursor: pointer; }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #1a1a1a; }
+    .btn-primary { background: #5ba4e5; color: #fff; }
+    .btn-secondary { background: #f1f5f9; color: #1a1a1a; }
+    .btn-hidden { display: none; }
+
+    @media (max-width: 680px) {
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .winter-scene { height: 32dvh; min-height: 150px; }
+    }
+
+    @media (max-height: 540px) and (orientation: landscape) {
+      body { padding: 6px 12px; justify-content: center; }
+      .open-book-container { width: min(94vw, 760px); }
+      .book-page { height: 74dvh; min-height: 215px; }
+      .photo-card img { max-height: 30dvh; }
+      .photo-placeholder { height: 24dvh; width: 130px; }
+      .notebook-cover { width: 34dvh; height: 48dvh; }
+      .winter-scene { height: 36dvh; min-height: 110px; }
+      .book-controls { margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars-layer" aria-hidden="true"></div>
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- الغيوم -->
+  <div class="clouds-layer" aria-hidden="true">
+    <svg class="cloud cloud-1" viewBox="0 0 180 80" fill="none"><path d="M35 65H145C159 65 170 54 170 41C170 29 161 19 149 17C144 8 134 2 122 2C111 2 101 8 96 17C92 14 86 12 80 12C66 12 55 22 53 35C49 33 44 32 39 32C24 32 12 43 12 56C12 61 22 65 35 65Z" fill="#23375e" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg class="cloud cloud-2" viewBox="0 0 180 80" fill="none"><path d="M35 65H145C159 65 170 54 170 41C170 29 161 19 149 17C144 8 134 2 122 2C111 2 101 8 96 17C92 14 86 12 80 12C66 12 55 22 53 35C49 33 44 32 39 32C24 32 12 43 12 56C12 61 22 65 35 65Z" fill="#1d2f52" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg class="cloud cloud-3" viewBox="0 0 180 80" fill="none"><path d="M35 65H145C159 65 170 54 170 41C170 29 161 19 149 17C144 8 134 2 122 2C111 2 101 8 96 17C92 14 86 12 80 12C66 12 55 22 53 35C49 33 44 32 39 32C24 32 12 43 12 56C12 61 22 65 35 65Z" fill="#23375e" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- هاري بوتر وأصحابه -->
+  <div class="flyers-layer" aria-hidden="true">
+    <div class="trio-flight">
+      <svg class="trio-bob" viewBox="0 0 360 150" fill="none">
+        <g transform="translate(10, 5) scale(0.76)">
+          <path d="M18 82 L122 66" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>
+          <path d="M18 82 L2 74 L6 84 L1 92 L22 86 Z" fill="#d4a359" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M62 48 L42 74 L84 72 Z" fill="#1e2433" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M62 46 Q46 54 34 52" stroke="#c92a2a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M56 49 Q46 53 39 52" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="74" cy="36" r="13" fill="#ffd8b8" stroke="#1a1a1a" stroke-width="3"/>
+          <path d="M60 35 C60 20 86 19 88 33 C82 28 70 28 60 35 Z" fill="#e8590c" stroke="#1a1a1a" stroke-width="2.5"/>
+          <circle cx="80" cy="36" r="1.8" fill="#1a1a1a"/>
+        </g>
+        <g transform="translate(55, 62) scale(0.78)">
+          <path d="M18 82 L122 66" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>
+          <path d="M18 82 L2 74 L6 84 L1 92 L22 86 Z" fill="#d4a359" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M62 48 L42 74 L84 72 Z" fill="#1e2433" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M62 46 Q46 54 32 50" stroke="#c92a2a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M56 49 Q46 52 38 51" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M66 24 C50 22 44 36 52 46 C58 50 68 46 72 42 Z" fill="#7c4a2d" stroke="#1a1a1a" stroke-width="2.5"/>
+          <circle cx="74" cy="36" r="13" fill="#ffd8b8" stroke="#1a1a1a" stroke-width="3"/>
+          <path d="M61 34 C62 21 85 20 87 32 C80 27 69 27 61 34 Z" fill="#7c4a2d" stroke="#1a1a1a" stroke-width="2.5"/>
+          <circle cx="80" cy="36" r="1.8" fill="#1a1a1a"/>
+        </g>
+        <g transform="translate(175, 22)">
+          <circle class="twinkle-1" cx="4" cy="84" r="3.5" fill="#ffd43b" color="#ffd43b"/>
+          <circle class="twinkle-2" cx="-10" cy="76" r="2.5" fill="#74c0fc" color="#74c0fc"/>
+          <path d="M22 86 L138 68" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M22 86 L2 76 L8 88 L2 98 L26 90 Z" fill="#e0a958" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M68 50 L44 80 L94 76 Z" fill="#141923" stroke="#1a1a1a" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M68 48 Q48 58 28 54" stroke="#c92a2a" stroke-width="7" stroke-linecap="round"/>
+          <path d="M60 52 Q48 56 36 55" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="82" cy="36" r="15" fill="#ffd8b8" stroke="#1a1a1a" stroke-width="3.2"/>
+          <path d="M66 35 C66 17 95 16 97 32 C92 27 84 26 78 29 C74 26 69 29 66 35 Z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="2"/>
+          <circle cx="88" cy="36" r="5" fill="rgba(255,255,255,0.4)" stroke="#1a1a1a" stroke-width="2.2"/>
+          <line x1="82" y1="36" x2="77" y2="35" stroke="#1a1a1a" stroke-width="2"/>
+          <circle cx="89" cy="36" r="1.6" fill="#1a1a1a"/>
+          <path d="M84 26 L86 29 L84 31" stroke="#e03131" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- مشهد الكريسماس السفلي -->
+  <div class="winter-scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 380" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <clipPath id="partyWinLeft"><rect x="28" y="142" width="60" height="44" rx="4"/></clipPath>
+        <clipPath id="partyWinRight"><rect x="172" y="142" width="60" height="44" rx="4"/></clipPath>
+        <clipPath id="kevinWin"><rect x="108" y="76" width="44" height="44" rx="4"/></clipPath>
+      </defs>
+      <path d="M0 290 Q320 210 720 285 T1440 265 L1440 380 L0 380 Z" fill="#a8c6e8" stroke="#0b1221" stroke-width="4"/>
+
+      <!-- بيت كيفين -->
+      <g transform="translate(36, 108)">
+        <rect x="26" y="4" width="24" height="46" fill="#7c2d27" stroke="#0b1221" stroke-width="4"/>
+        <rect x="210" y="4" width="24" height="46" fill="#7c2d27" stroke="#0b1221" stroke-width="4"/>
+        <rect x="12" y="58" width="236" height="162" rx="5" fill="#a6362e" stroke="#0b1221" stroke-width="4"/>
+        <line x1="16" y1="130" x2="244" y2="130" stroke="#7d251f" stroke-width="2.5" opacity="0.6"/>
+        <polygon points="0,62 42,16 218,16 260,62" fill="#3a4454" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M0 62 Q35 72 70 60 Q105 70 130 58 Q165 70 198 60 Q230 72 260 62 L218 16 L42 16 Z" fill="#eef6ff" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="34" y="76" width="38" height="42" rx="4" fill="#ffe066" stroke="#0b1221" stroke-width="3.5"/>
+        <line x1="53" y1="76" x2="53" y2="118" stroke="#0b1221" stroke-width="2.5"/><line x1="34" y1="97" x2="72" y2="97" stroke="#0b1221" stroke-width="2.5"/>
+        <rect x="188" y="76" width="38" height="42" rx="4" fill="#ffe066" stroke="#0b1221" stroke-width="3.5"/>
+        <line x1="207" y1="76" x2="207" y2="118" stroke="#0b1221" stroke-width="2.5"/><line x1="188" y1="97" x2="226" y2="97" stroke="#0b1221" stroke-width="2.5"/>
+        <rect x="108" y="76" width="44" height="44" rx="4" fill="#fff099" stroke="#0b1221" stroke-width="3.5"/>
+        <g clip-path="url(#kevinWin)">
+          <g class="kevin-laugh">
+            <path d="M114 122 C114 111 146 111 146 122 Z" fill="#d92b2b" stroke="#0b1221" stroke-width="2"/>
+            <circle cx="130" cy="102" r="11.5" fill="#ffd8b8" stroke="#0b1221" stroke-width="2.2"/>
+            <path d="M118 100 C118 87 142 87 142 100 C137 94 123 94 118 100 Z" fill="#f5c542" stroke="#0b1221" stroke-width="2"/>
+            <path d="M124 100 Q126 97 128 100 M132 100 Q134 97 136 100" fill="none" stroke="#0b1221" stroke-width="2" stroke-linecap="round"/>
+            <path d="M125 105 Q130 112 135 105 Z" fill="#991b1b" stroke="#0b1221" stroke-width="1.5"/>
+          </g>
+        </g>
+        <rect x="108" y="76" width="44" height="44" rx="4" fill="none" stroke="#0b1221" stroke-width="3.5"/>
+        <line x1="108" y1="114" x2="152" y2="114" stroke="#ffffff" stroke-width="3"/>
+        <rect x="102" y="138" width="56" height="82" fill="#f8fafc" stroke="#0b1221" stroke-width="3.5"/>
+        <polygon points="96,140 130,124 164,140" fill="#f8fafc" stroke="#0b1221" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="114" y="156" width="32" height="64" rx="3" fill="#7f1d1d" stroke="#0b1221" stroke-width="3"/>
+        <circle cx="130" cy="178" r="8" fill="none" stroke="#1b7a43" stroke-width="4.5"/><circle cx="130" cy="171" r="2.5" fill="#ef4444"/>
+        <rect x="28" y="142" width="60" height="44" rx="4" fill="#ffe066" stroke="#0b1221" stroke-width="3.5"/>
+        <g clip-path="url(#partyWinLeft)">
+          <g class="party-slide"><circle cx="54" cy="158" r="7" fill="#1f160c"/><path d="M43 188 L46 167 L62 167 L65 188 Z" fill="#1f160c"/><path d="M46 170 L36 160 M62 170 L72 158" stroke="#1f160c" stroke-width="4" stroke-linecap="round"/></g>
+          <g class="party-dance"><circle cx="76" cy="161" r="6" fill="#3b2b16" opacity="0.75"/><path d="M68 188 L71 169 L81 169 L84 188 Z" fill="#3b2b16" opacity="0.75"/></g>
+        </g>
+        <line x1="58" y1="142" x2="58" y2="186" stroke="#0b1221" stroke-width="2.5"/><line x1="28" y1="164" x2="88" y2="164" stroke="#0b1221" stroke-width="2.5"/>
+        <rect x="28" y="142" width="60" height="44" rx="4" fill="none" stroke="#0b1221" stroke-width="3.5"/>
+        <rect x="172" y="142" width="60" height="44" rx="4" fill="#ffe066" stroke="#0b1221" stroke-width="3.5"/>
+        <g clip-path="url(#partyWinRight)">
+          <g class="party-dance"><circle cx="194" cy="158" r="6.5" fill="#1f160c"/><path d="M184 188 L187 167 L201 167 L204 188 Z" fill="#1f160c"/><path d="M187 170 L177 160 M201 170 L211 161" stroke="#1f160c" stroke-width="3.8" stroke-linecap="round"/></g>
+          <g class="party-slide"><circle cx="216" cy="160" r="6" fill="#3b2b16" opacity="0.8"/><path d="M208 188 L211 168 L221 168 L224 188 Z" fill="#3b2b16" opacity="0.8"/></g>
+        </g>
+        <line x1="202" y1="142" x2="202" y2="186" stroke="#0b1221" stroke-width="2.5"/><line x1="172" y1="164" x2="232" y2="164" stroke="#0b1221" stroke-width="2.5"/>
+        <rect x="172" y="142" width="60" height="44" rx="4" fill="none" stroke="#0b1221" stroke-width="3.5"/>
+        <path d="M12 66 Q70 78 130 66 Q190 78 248 66" fill="none" stroke="#0b1221" stroke-width="2.5"/>
+        <circle class="twinkle-1" cx="35" cy="70" r="4.5" fill="#ff4d4d" color="#ff4d4d"/><circle class="twinkle-2" cx="72" cy="72" r="4.5" fill="#ffd43b" color="#ffd43b"/><circle class="twinkle-3" cx="110" cy="69" r="4.5" fill="#51cf66" color="#51cf66"/><circle class="twinkle-1" cx="150" cy="69" r="4.5" fill="#4dabf7" color="#4dabf7"/><circle class="twinkle-2" cx="188" cy="72" r="4.5" fill="#ff4d4d" color="#ff4d4d"/><circle class="twinkle-3" cx="225" cy="70" r="4.5" fill="#ffd43b" color="#ffd43b"/>
+      </g>
+
+      <!-- هاري ومارف -->
+      <g transform="translate(318, 224)">
+        <g class="burglar-peek">
+          <rect x="16" y="76" width="10" height="22" rx="3" fill="#1e293b" stroke="#0b1221" stroke-width="3"/>
+          <rect x="30" y="76" width="10" height="22" rx="3" fill="#1e293b" stroke="#0b1221" stroke-width="3"/>
+          <path d="M10 42 C10 34 46 34 46 42 L48 80 L8 80 Z" fill="#334155" stroke="#0b1221" stroke-width="3.2" stroke-linejoin="round"/>
+          <circle cx="28" cy="24" r="12.5" fill="#f4c7a1" stroke="#0b1221" stroke-width="3"/>
+          <path d="M14 22 C14 10 42 10 42 22 Z" fill="#111827" stroke="#0b1221" stroke-width="3"/>
+          <circle cx="22" cy="23" r="2.2" fill="#0b1221"/><circle cx="28" cy="23" r="2.2" fill="#0b1221"/>
+          <ellipse cx="25" cy="30" rx="3" ry="2.2" fill="#0b1221"/><circle cx="48" cy="56" r="11" fill="#8b6f4e" stroke="#0b1221" stroke-width="3"/>
+        </g>
+        <g class="burglar-peek" transform="translate(56, -16)">
+          <rect x="18" y="84" width="10" height="30" rx="3" fill="#1f2937" stroke="#0b1221" stroke-width="3"/>
+          <rect x="32" y="84" width="10" height="30" rx="3" fill="#1f2937" stroke="#0b1221" stroke-width="3"/>
+          <path d="M12 42 C12 34 48 34 48 42 L50 88 L10 88 Z" fill="#475569" stroke="#0b1221" stroke-width="3.2" stroke-linejoin="round"/>
+          <circle cx="30" cy="22" r="13" fill="#f4c7a1" stroke="#0b1221" stroke-width="3"/>
+          <path d="M18 24 C18 35 42 35 42 24 C36 30 24 30 18 24 Z" fill="#4a3728" stroke="#0b1221" stroke-width="2"/>
+          <path d="M16 18 C15 6 45 6 44 18 Z" fill="#3f2e21" stroke="#0b1221" stroke-width="3"/>
+          <circle cx="23" cy="21" r="2.3" fill="#0b1221"/><circle cx="30" cy="21" r="2.3" fill="#0b1221"/><circle cx="26" cy="28" r="2.2" fill="#0b1221"/>
+          <text x="14" y="2" fill="#ffe066" stroke="#0b1221" stroke-width="1" font-size="18" font-weight="800">?</text>
+        </g>
+      </g>
+
+      <!-- البيت الأيمن + القطة السوداء -->
+      <g transform="translate(1150, 155)">
+        <rect x="35" y="14" width="26" height="44" fill="#7d3217" stroke="#0b1221" stroke-width="4"/>
+        <rect x="20" y="72" width="155" height="110" rx="6" fill="#cdddf5" stroke="#0b1221" stroke-width="4"/>
+        <polygon points="8,76 98,14 188,76" fill="#1e4e8c" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M8 76 Q32 88 52 74 Q76 86 98 70 Q122 86 146 74 Q168 88 188 76 L98 14 Z" fill="#eef6ff" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/>
+        <g transform="translate(106, 16) rotate(28)">
+          <g class="cat-breathe">
+            <path d="M40 24 Q55 24 52 14 Q49 9 43 13" fill="none" stroke="#111827" stroke-width="5.5" stroke-linecap="round"/>
+            <ellipse cx="26" cy="22" rx="18" ry="11" fill="#111827" stroke="#050811" stroke-width="2.5"/>
+            <circle cx="12" cy="21" r="9.5" fill="#111827" stroke="#050811" stroke-width="2.5"/>
+            <polygon points="4,15 7,5 12,13" fill="#111827" stroke="#050811" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="13,13 18,5 20,15" fill="#111827" stroke="#050811" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7 22 Q9.5 24.5 12 22 M13 22 Q15.5 24.5 18 22" fill="none" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <text class="sleep-z" x="4" y="4" fill="#ffffff" font-size="11" font-weight="800">z</text>
+          <text class="sleep-z-2" x="14" y="-4" fill="#cfe4ff" font-size="14" font-weight="800">Z</text>
+        </g>
+        <rect x="78" y="124" width="38" height="58" rx="4" fill="#5e220d" stroke="#0b1221" stroke-width="4"/>
+        <rect x="36" y="98" width="30" height="30" rx="4" fill="#ffe066" stroke="#0b1221" stroke-width="3.5"/>
+        <line x1="51" y1="98" x2="51" y2="128" stroke="#0b1221" stroke-width="3"/><line x1="36" y1="113" x2="66" y2="113" stroke="#0b1221" stroke-width="3"/>
+        <rect x="128" y="98" width="30" height="30" rx="4" fill="#ffe066" stroke="#0b1221" stroke-width="3.5"/>
+        <line x1="143" y1="98" x2="143" y2="128" stroke="#0b1221" stroke-width="3"/><line x1="128" y1="113" x2="158" y2="113" stroke="#0b1221" stroke-width="3"/>
+        <path d="M20 80 Q60 94 98 80 Q136 94 175 80" fill="none" stroke="#0b1221" stroke-width="2.5"/>
+        <circle class="twinkle-2" cx="42" cy="86" r="5" fill="#ffd43b" color="#ffd43b"/><circle class="twinkle-3" cx="72" cy="87" r="5" fill="#ff4d4d" color="#ff4d4d"/><circle class="twinkle-1" cx="102" cy="82" r="5" fill="#51cf66" color="#51cf66"/><circle class="twinkle-2" cx="132" cy="87" r="5" fill="#4dabf7" color="#4dabf7"/><circle class="twinkle-3" cx="160" cy="85" r="5" fill="#ffd43b" color="#ffd43b"/>
+      </g>
+
+      <!-- شجرة الكريسماس -->
+      <g transform="translate(930, 82)">
+        <rect x="86" y="215" width="34" height="45" fill="#5e361f" stroke="#0b1221" stroke-width="4"/>
+        <polygon points="103,105 22,225 184,225" fill="#146339" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="103,65 36,168 170,168" fill="#1a7d47" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="103,28 54,112 152,112" fill="#229954" stroke="#0b1221" stroke-width="4" stroke-linejoin="round"/>
+        <polygon class="twinkle-1" points="103,2 109,18 126,18 112,28 117,44 103,34 89,44 94,28 80,18 97,18" fill="#ffd43b" color="#ffd43b" stroke="#0b1221" stroke-width="3" stroke-linejoin="round"/>
+        <circle class="twinkle-1" cx="88" cy="84" r="6.5" fill="#ff4d4d" color="#ff4d4d" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-2" cx="118" cy="96" r="6.5" fill="#ffd43b" color="#ffd43b" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-3" cx="76" cy="138" r="7" fill="#4dabf7" color="#4dabf7" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-1" cx="106" cy="148" r="7" fill="#ff4d4d" color="#ff4d4d" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-2" cx="136" cy="136" r="7" fill="#ffd43b" color="#ffd43b" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-3" cx="62" cy="196" r="7.5" fill="#ffd43b" color="#ffd43b" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-1" cx="96" cy="204" r="7.5" fill="#4dabf7" color="#4dabf7" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-2" cx="132" cy="194" r="7.5" fill="#ff4d4d" color="#ff4d4d" stroke="#0b1221" stroke-width="2"/><circle class="twinkle-3" cx="156" cy="208" r="7" fill="#ffffff" color="#ffffff" stroke="#0b1221" stroke-width="2"/>
+      </g>
+      <path d="M0 325 Q360 285 720 325 T1440 315 L1440 380 L0 380 Z" fill="#e6f2ff" stroke="#0b1221" stroke-width="4"/>
+    </svg>
+  </div>
+
+  <!-- المرحلة الوسطى -->
+  <main class="center-stage">
+    <!-- 1. واجهة الدفتر المغلق (بكتابة محفورة على الغلاف) -->
+    <div class="notebook-wrapper" id="openNotebookBtn" role="button" tabindex="0" aria-label="افتح دفتر الذكريات">
+      <div class="spiral-binding">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      </div>
+      <div class="notebook-cover">
+        <div class="engraved-content">
+          <div class="engraved-title" id="frontCoverTitle"></div>
+          <div class="engraved-line"></div>
+          <div class="engraved-sub" id="frontCoverSub"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. الدفتر المفتوح من المنتصف + العداد + الـ 7 صفحات -->
+    <section class="open-book-container" id="openBookContainer" aria-hidden="true">
+      <div class="open-book-frame" id="openBookFrame">
+        <div class="center-spiral">
+          <div class="center-ring"></div><div class="center-ring"></div><div class="center-ring"></div><div class="center-ring"></div>
+          <div class="center-ring"></div><div class="center-ring"></div><div class="center-ring"></div><div class="center-ring"></div>
+        </div>
+
+        <div class="flip-leaf" id="flipLeaf"></div>
+
+        <div class="book-page page-left">
+          <div class="stickers-layer" id="leftStickers"></div>
+          <div class="page-content" id="leftPageContent"></div>
+        </div>
+
+        <div class="book-page page-right">
+          <div class="stickers-layer" id="rightStickers"></div>
+          <div class="page-content" id="rightPageContent"></div>
+        </div>
+
+        <div class="countdown-layer">
+          <div class="countdown-card">
+            <div class="target-date-pill">6 / 12 / 2026</div>
+            <h1 class="countdown-title">يكلج بهذا اليوم اتزن الكون</h1>
+            <div class="countdown-grid" id="countdownGrid">
+              <div class="time-box"><span class="time-value" id="cdDays">00</span><span class="time-label">يوم</span></div>
+              <div class="time-box"><span class="time-value" id="cdHours">00</span><span class="time-label">ساعة</span></div>
+              <div class="time-box"><span class="time-value" id="cdMinutes">00</span><span class="time-label">دقيقة</span></div>
+              <div class="time-box"><span class="time-value" id="cdSeconds">00</span><span class="time-label">ثانية</span></div>
+            </div>
+            <div class="countdown-done-msg" id="countdownDoneMsg">وصل التاريخ المنتظر! 6 / 12 / 2026</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="book-controls">
+        <button type="button" class="control-btn nav-btn" id="prevPageBtn">الصفحة السابقة</button>
+        <span class="page-indicator-pill" id="pageIndicator">صفحة 1 / 7</span>
+        <button type="button" class="control-btn" id="closeBookBtn">إغلاق الدفتر</button>
+        <button type="button" class="control-btn nav-btn" id="nextPageBtn">الصفحة التالية</button>
+      </div>
+    </section>
+
+    <!-- 3. ظهر الدفتر (بكتابة محفورة على الغلاف الخلفي) -->
+    <div class="back-cover-wrapper hidden" id="backCoverView" role="button" tabindex="0" aria-label="ظهر الدفتر">
+      <div class="spiral-binding on-right">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      </div>
+      <div class="notebook-cover is-back">
+        <div class="engraved-content">
+          <div class="engraved-title" id="backCoverTitle"></div>
+          <div class="engraved-line"></div>
+          <div class="engraved-sub" id="backCoverText"></div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button type="button" class="back-hint" id="returnFrontBtn">ارجعي تاملي ورده</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- نافذة الأسئلة -->
+  <div class="modal-overlay" id="questionsModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="close-btn" id="closeModalBtn" type="button" aria-label="إغلاق">X</button>
+      <div class="step-indicator" id="stepIndicator"></div>
+      <div class="step-counter" id="stepCounter"></div>
+      <form id="questionsForm" novalidate>
+        <div id="stepsContainer"></div>
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-hidden" id="prevBtn">السابق</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">التالي</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- أغنية الموقع الأساسية -->
+  <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+  <!-- أغنية كل صفحة -->
+  <audio id="pageAudio" loop preload="auto"></audio>
+
+  <script>
+    /* ==============================================================
+       1. عبارات واجهة الدفتر وظهر الدفتر (محفورة مباشرةً على الغلاف)
+       ============================================================== */
+    const COVER_CONFIG = {
+      frontTitle: 'لاكيتك خير وعشكتك',
+      frontSubtitle: '6 / 12 / 2026',
+      backTitle: 'to sweet potato',
+      backText: 'with all my love from the H'
+    };
+
+    /* ==============================================================
+       2. إعداد الأسئلة والإجابات الصحيحة
+       ============================================================== */
+    const QUIZ_CONFIG = [
+      { question: 'كتلها اني طالب بكليه الهندسه و', acceptedAnswers: ['لزكت'] },
+      { question: 'الوكحه من كتلها انطيج ال firt kiss شكالت ؟', acceptedAnswers: [' لا'] },
+      { question: 'اذا اني sniper انت شنو ؟', acceptedAnswers: ['wify'] }
+    ];
+
+    /* ==============================================================
+       3. مكتبة الستكرات الحقيقية (SVG بدون أي إيموجي)
+       ============================================================== */
+    const STICKER_SVGS = {
+      /* ستكرات المهندسين */
+      helmet: `<svg viewBox="0 0 64 64"><path d="M10 40 C10 22 20 14 32 14 C44 14 54 22 54 40 Z" fill="#facc15" stroke="#1a1a1a" stroke-width="3"/><rect x="6" y="38" width="52" height="8" rx="4" fill="#eab308" stroke="#1a1a1a" stroke-width="3"/><rect x="27" y="13" width="10" height="25" rx="3" fill="#fef08a" stroke="#1a1a1a" stroke-width="2.5"/></svg>`,
+      ruler: `<svg viewBox="0 0 64 64"><polygon points="10,54 10,10 54,54" fill="#93c5fd" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/><polygon points="20,44 20,28 36,44" fill="#1648a8" stroke="#1a1a1a" stroke-width="2.5"/><path d="M16 54 V49 M24 54 V49 M32 54 V49 M40 54 V49" stroke="#1a1a1a" stroke-width="2.5"/></svg>`,
+      gear: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="#cbd5e1" stroke="#1a1a1a" stroke-width="3"/><path d="M32 6 V14 M32 50 V58 M6 32 H14 M50 32 H58 M14 14 L20 20 M44 44 L50 50 M50 14 L44 20 M20 44 L14 50" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="#1648a8" stroke="#1a1a1a" stroke-width="3"/></svg>`,
+
+      /* ستكر شخصية كاتشان نفسه + انفجار + قفاز */
+      kacchanChar: `<svg viewBox="0 0 80 80"><path d="M18 68 C20 55 60 55 62 68 Z" fill="#18181b" stroke="#1a1a1a" stroke-width="3"/><path d="M28 58 L40 68 L52 58" fill="none" stroke="#f97316" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="40" r="18" fill="#ffe2c8" stroke="#1a1a1a" stroke-width="3"/><path d="M16 34 L8 24 L20 24 L14 12 L28 18 L34 6 L42 16 L50 6 L54 18 L68 12 L60 24 L72 24 L62 34 L66 42 L56 36 L48 28 L40 33 L32 28 L24 36 L14 42 Z" fill="#f3d98b" stroke="#1a1a1a" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 36 H56 V44 H45 L40 40 L35 44 H24 Z" fill="#18181b"/><path d="M24 38 L16 33 M56 38 L64 33" stroke="#f97316" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="40" r="2.6" fill="#ef4444"/><circle cx="48" cy="40" r="2.6" fill="#ef4444"/><path d="M27 36 L35 39 M53 36 L45 39" stroke="#ffe2c8" stroke-width="2"/><path d="M33 49 Q40 45 47 49" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      kacchanBoom: `<svg viewBox="0 0 64 64"><polygon points="32,4 39,20 56,12 48,28 62,36 45,42 50,58 34,48 20,60 22,42 6,38 20,28 12,12 27,20" fill="#f97316" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/><polygon points="32,14 37,25 48,22 43,32 52,38 40,40 42,50 32,43 23,49 25,39 14,36 24,30 20,21 29,25" fill="#fde047"/><text x="32" y="37" text-anchor="middle" font-size="10.5" font-weight="900" fill="#b91c1c">BOOM</text></svg>`,
+      kacchanGauntlet: `<svg viewBox="0 0 64 64"><path d="M22 14 H42 L48 28 L44 52 H20 L16 28 Z" fill="#166534" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/><path d="M18 28 H46 M19 38 H45" stroke="#1a1a1a" stroke-width="3"/><circle cx="32" cy="21" r="4" fill="#f97316" stroke="#1a1a1a" stroke-width="2"/><path d="M24 14 L20 6 M32 14 V5 M40 14 L44 6" stroke="#facc15" stroke-width="3" stroke-linecap="round"/></svg>`,
+
+      /* ستكرات هوم ألون: كيفين وبيت كيفين */
+      kevinFace: `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="18" fill="#ffd8b8" stroke="#1a1a1a" stroke-width="3"/><path d="M14 28 C14 14 50 14 50 28 C44 21 20 21 14 28 Z" fill="#dc2626" stroke="#1a1a1a" stroke-width="3"/><circle cx="32" cy="12" r="5" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><circle cx="26" cy="33" r="2.5" fill="#1a1a1a"/><circle cx="38" cy="33" r="2.5" fill="#1a1a1a"/><ellipse cx="32" cy="43" rx="4.5" ry="6" fill="#991b1b" stroke="#1a1a1a" stroke-width="2"/><ellipse cx="16" cy="42" rx="4" ry="7" fill="#ffd8b8" stroke="#1a1a1a" stroke-width="2.5"/><ellipse cx="48" cy="42" rx="4" ry="7" fill="#ffd8b8" stroke="#1a1a1a" stroke-width="2.5"/></svg>`,
+      kevinHouse: `<svg viewBox="0 0 80 68"><rect x="12" y="10" width="8" height="16" fill="#7c2d27" stroke="#1a1a1a" stroke-width="2.5"/><rect x="60" y="10" width="8" height="16" fill="#7c2d27" stroke="#1a1a1a" stroke-width="2.5"/><rect x="8" y="28" width="64" height="34" rx="2" fill="#a6362e" stroke="#1a1a1a" stroke-width="3"/><polygon points="2,30 18,12 62,12 78,30" fill="#eef6ff" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/><rect x="33" y="42" width="14" height="20" fill="#f8fafc" stroke="#1a1a1a" stroke-width="2.5"/><rect x="36" y="46" width="8" height="16" fill="#7f1d1d"/><rect x="14" y="34" width="12" height="10" fill="#ffe066" stroke="#1a1a1a" stroke-width="2"/><rect x="54" y="34" width="12" height="10" fill="#ffe066" stroke="#1a1a1a" stroke-width="2"/><circle cx="20" cy="30" r="2.5" fill="#ef4444"/><circle cx="34" cy="31" r="2.5" fill="#fde047"/><circle cx="48" cy="31" r="2.5" fill="#22c55e"/><circle cx="62" cy="30" r="2.5" fill="#3b82f6"/></svg>`,
+
+      /* ستكر شخصية هاري بوتر نفسه + السنيتش + العصا */
+      harryChar: `<svg viewBox="0 0 80 80"><path d="M18 72 C20 54 60 54 62 72 Z" fill="#18181b" stroke="#1a1a1a" stroke-width="3"/><rect x="26" y="54" width="28" height="9" rx="4" fill="#991b1b" stroke="#1a1a1a" stroke-width="2.5"/><rect x="32" y="54" width="5" height="9" fill="#facc15"/><rect x="44" y="54" width="5" height="9" fill="#facc15"/><rect x="46" y="61" width="7" height="12" rx="2" fill="#991b1b" stroke="#1a1a1a" stroke-width="2"/><circle cx="40" cy="36" r="18" fill="#ffd8b8" stroke="#1a1a1a" stroke-width="3"/><path d="M21 35 C20 14 58 13 59 34 C53 26 44 25 38 28 C32 24 25 27 21 35 Z" fill="#111827" stroke="#1a1a1a" stroke-width="2.5"/><path d="M44 22 L41 27 H45 L42 31" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="39" r="6" fill="rgba(255,255,255,0.25)" stroke="#1a1a1a" stroke-width="2.6"/><circle cx="48" cy="39" r="6" fill="rgba(255,255,255,0.25)" stroke="#1a1a1a" stroke-width="2.6"/><line x1="38" y1="39" x2="42" y2="39" stroke="#1a1a1a" stroke-width="2.6"/><circle cx="32" cy="39" r="2" fill="#1a1a1a"/><circle cx="48" cy="39" r="2" fill="#1a1a1a"/><path d="M36 47 Q40 50 44 47" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/></svg>`,
+      snitch: `<svg viewBox="0 0 64 64"><path d="M24 34 C12 20 4 22 6 32 C10 35 18 36 24 36 Z" fill="#fef3c7" stroke="#1a1a1a" stroke-width="2.5"/><path d="M40 34 C52 20 60 22 58 32 C54 35 46 36 40 36 Z" fill="#fef3c7" stroke="#1a1a1a" stroke-width="2.5"/><circle cx="32" cy="36" r="10" fill="#f59e0b" stroke="#1a1a1a" stroke-width="2.5"/><circle cx="29" cy="33" r="3" fill="#fde68a"/></svg>`,
+      wand: `<svg viewBox="0 0 64 64"><line x1="12" y1="54" x2="48" y2="18" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><polygon points="50,6 52,13 59,15 52,17 50,24 48,17 41,15 48,13" fill="#fde047" stroke="#1a1a1a" stroke-width="1.5"/></svg>`,
+
+      /* ستكرات القطة السوداء والليل */
+      blackCat: `<svg viewBox="0 0 64 64"><path d="M46 48 Q58 46 56 34" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><ellipse cx="32" cy="46" rx="16" ry="11" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/><circle cx="32" cy="28" r="13" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/><polygon points="20,21 21,9 29,17" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/><polygon points="44,21 43,9 35,17" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/><circle cx="27" cy="27" r="2.6" fill="#fde047"/><circle cx="37" cy="27" r="2.6" fill="#fde047"/><path d="M30 32 Q32 34 34 32" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/></svg>`,
+      moon: `<svg viewBox="0 0 64 64"><path d="M40 12 A22 22 0 1 0 52 46 A17 17 0 1 1 40 12 Z" fill="#fef08a" stroke="#1a1a1a" stroke-width="2.5"/></svg>`,
+      catPaw: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/><circle cx="17" cy="27" r="5" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/><circle cx="27" cy="20" r="5" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/><circle cx="38" cy="20" r="5" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/><circle cx="47" cy="27" r="5" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/></svg>`,
+
+      /* ستكرات البرغندي: أونو + شنطة مدرسة + أسوار قلب مقسوم نصين */
+      unoReverse: `<svg viewBox="0 0 64 88"><rect x="4" y="4" width="56" height="80" rx="10" fill="#ffffff" stroke="#1a1a1a" stroke-width="3"/><rect x="9" y="9" width="46" height="70" rx="7" fill="#dc2626"/><ellipse cx="32" cy="44" rx="18" ry="28" transform="rotate(24 32 44)" fill="none" stroke="#ffffff" stroke-width="3.5"/><path d="M23 36 L34 25 L34 31 C41 31 44 36 42 42 L36 39 C37 36 35 35 34 35 V40 Z" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/><path d="M41 52 L30 63 L30 57 C23 57 20 52 22 46 L28 49 C27 52 29 53 30 53 V48 Z" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5"/></svg>`,
+      schoolBag: `<svg viewBox="0 0 64 64"><path d="M24 18 C24 10 40 10 40 18" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/><rect x="14" y="18" width="36" height="38" rx="10" fill="#b91c1c" stroke="#1a1a1a" stroke-width="3"/><rect x="20" y="34" width="24" height="16" rx="5" fill="#991b1b" stroke="#1a1a1a" stroke-width="2.5"/><line x1="23" y1="39" x2="41" y2="39" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="25" width="8" height="4" rx="2" fill="#fde047"/></svg>`,
+      heartBraceletRight: `<svg viewBox="0 0 64 48"><path d="M6 26 Q18 14 34 24" fill="none" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><path d="M34 14 C40 8 52 10 52 20 C52 29 42 36 34 40 L37 32 L32 26 L36 20 Z" fill="#e11d48" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+      heartBraceletLeft: `<svg viewBox="0 0 64 48"><path d="M58 26 Q46 14 30 24" fill="none" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><path d="M30 14 C24 8 12 10 12 20 C12 29 22 36 30 40 L27 32 L32 26 L28 20 Z" fill="#e11d48" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+
+      /* ستكرات الصفحة الأخيرة: كاميليا + روز + باندا نايم + بطاطا حلوة + يقطين + فراشة */
+      camellia: `<svg viewBox="0 0 64 64"><path d="M12 48 C10 38 20 34 26 42 Z" fill="#15803d" stroke="#1a1a1a" stroke-width="2"/><path d="M52 48 C54 38 44 34 38 42 Z" fill="#15803d" stroke="#1a1a1a" stroke-width="2"/><circle cx="32" cy="20" r="11" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/><circle cx="44" cy="30" r="11" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/><circle cx="39" cy="44" r="11" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/><circle cx="25" cy="44" r="11" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/><circle cx="20" cy="30" r="11" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/><circle cx="32" cy="33" r="9" fill="#f472b6" stroke="#be185d" stroke-width="2"/><circle cx="32" cy="33" r="4" fill="#fde047"/></svg>`,
+      rose: `<svg viewBox="0 0 64 64"><line x1="32" y1="40" x2="32" y2="58" stroke="#15803d" stroke-width="4" stroke-linecap="round"/><path d="M32 50 C22 48 18 42 24 40 C28 40 31 44 32 50 Z" fill="#16a34a" stroke="#1a1a1a" stroke-width="1.8"/><circle cx="32" cy="26" r="16" fill="#be123c" stroke="#1a1a1a" stroke-width="2.5"/><path d="M22 26 C22 18 42 18 42 26 C42 34 24 36 24 27 C24 22 37 22 37 27 C37 30 28 31 29 26" fill="none" stroke="#fda4af" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      sleepingPanda: `<svg viewBox="0 0 76 58"><ellipse cx="42" cy="38" rx="22" ry="13" fill="#ffffff" stroke="#1a1a1a" stroke-width="2.8"/><ellipse cx="47" cy="44" rx="8" ry="5" fill="#18181b"/><ellipse cx="32" cy="45" rx="7" ry="4.5" fill="#18181b"/><circle cx="14" cy="23" r="6" fill="#18181b"/><circle cx="32" cy="21" r="6" fill="#18181b"/><circle cx="23" cy="34" r="13" fill="#ffffff" stroke="#1a1a1a" stroke-width="2.8"/><ellipse cx="18" cy="34" rx="4" ry="3" fill="#18181b"/><ellipse cx="28" cy="34" rx="4" ry="3" fill="#18181b"/><path d="M16 34 Q18 36 20 34 M26 34 Q28 36 30 34" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="23" cy="38" rx="2.5" ry="1.8" fill="#18181b"/><text x="48" y="18" fill="#fde68a" stroke="#1a1a1a" stroke-width="0.6" font-size="11" font-weight="800">z</text><text x="58" y="11" fill="#fde68a" stroke="#1a1a1a" stroke-width="0.6" font-size="14" font-weight="800">Z</text></svg>`,
+      sweetPotato: `<svg viewBox="0 0 64 64"><path d="M10 40 C16 20 44 12 56 26 C52 46 24 54 10 40 Z" fill="#9d174d" stroke="#1a1a1a" stroke-width="3"/><ellipse cx="44" cy="29" rx="7" ry="11" transform="rotate(-28 44 29)" fill="#fb923c" stroke="#1a1a1a" stroke-width="2"/><circle cx="24" cy="36" r="1.8" fill="#fbcfe8"/><circle cx="32" cy="30" r="1.8" fill="#fbcfe8"/></svg>`,
+      pumpkin: `<svg viewBox="0 0 64 64"><path d="M32 16 C32 10 38 8 40 12" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round"/><ellipse cx="21" cy="38" rx="12" ry="16" fill="#ea580c" stroke="#1a1a1a" stroke-width="2.5"/><ellipse cx="43" cy="38" rx="12" ry="16" fill="#ea580c" stroke="#1a1a1a" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="12" ry="17" fill="#f97316" stroke="#1a1a1a" stroke-width="2.5"/></svg>`,
+      butterfly: `<svg viewBox="0 0 64 64"><path d="M32 32 C18 10 4 16 10 30 C14 36 24 36 32 34 Z" fill="#f0abfc" stroke="#1a1a1a" stroke-width="2.5"/><path d="M32 32 C46 10 60 16 54 30 C50 36 40 36 32 34 Z" fill="#f0abfc" stroke="#1a1a1a" stroke-width="2.5"/><path d="M32 35 C18 36 12 48 20 54 C26 56 30 46 32 38 Z" fill="#c084fc" stroke="#1a1a1a" stroke-width="2.5"/><path d="M32 35 C46 36 52 48 44 54 C38 56 34 46 32 38 Z" fill="#c084fc" stroke="#1a1a1a" stroke-width="2.5"/><line x1="32" y1="22" x2="32" y2="48" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/></svg>`
+    };
+
+    /* ==============================================================
+       4. إعداد الـ 7 صفحات (تعدل الصور والأغاني وغلاف الأغنية والكلام من هنا)
+       - layout: 'classic' | 'reversed' | 'vinyl-right' | 'photo-right'
+       ============================================================== */
+    const TEST_UNLOCK_NOW = true; // غيّرها إلى false لما تريد يرجع يشتغل العداد التنازلي لتاريخ 6/12/2026
+
+    const BOOK_PAGES = [
+      {
+        // الصفحة 1: المهندسين (الخلفية الزرقاء المخططة)
+        theme: 'engineer',
+        layout: 'classic',
+        title: 'when i see her',
+        image: 'r1.jpg',         // مثال: 'img1.jpg'
+        song: 'Download (8).mp4',          // مثال: 'song1.mp3'
+        songCover: '',     // مثال: 'cover1.jpg' (صورة غلاف الأغنية)
+        songTitle: 'شفايتلي واكول زوجتي مهندسه اوف ',
+        songNote: 'اكتب هنا كلامك على صندوق الأغنية',
+        text: 'كالتلي اني طالبة بكلية الهندسةو وكعت اني...\nومن هذاك اليوم صارت أحلى مخطط بحياتي.',
+        stickers: [
+          { icon: 'helmet', side: 'right', top: '8px', left: '12px', rotate: '-10deg', size: '44px' },
+          { icon: 'ruler', side: 'right', bottom: '12px', left: '12px', rotate: '12deg', size: '42px' },
+          { icon: 'gear', side: 'left', top: '10px', right: '14px', rotate: '15deg', size: '42px' }
+        ]
+      },
+      {
+        // الصفحة 2: كاتشان (خلفية بيجي + كاتشان نفسه)
+        theme: 'kacchan',
+        layout: 'reversed',
+        title: ' love ya >\\\<',
+        image: 'r2.jpg',
+        song: 'mif=d.mp4',
+        songCover: '',
+        songTitle: 'precious',
+        songNote: '?and what is precious next to you',
+        text: 'اتذكر جنتي حاطتيله خلفيه شفتها بالسادس متكوب عليها مرح اتوقف الى ان افوز فحيل عجبتني وقتها جان لونها نيلي فرحت ادور عليها وما لكيت مثلها فسويت وحده تشبها وبنفس الكلام \nدائما جان معناج عندي مرتبط بالشي العالي النفيس الي مو الكل يحصله ودائما احب اشوفج بهاي الحاله العاليه الي تحسسك صدك اكو اشياء تسوى تعيشها وتتعب عليها اكو اشياء حلوه بحياتك اكو شخص بوجوده تحس المكان ممتلي وهو فارغ ',
+        stickers: [
+          { icon: 'kacchanChar', side: 'right', top: '6px', left: '8px', rotate: '-6deg', size: '62px' },
+          { icon: 'kacchanBoom', side: 'left', top: '10px', left: '10px', rotate: '-10deg', size: '48px' },
+          { icon: 'kacchanGauntlet', side: 'left', bottom: '10px', right: '14px', rotate: '10deg', size: '46px' }
+        ]
+      },
+      {
+        // الصفحة 3: ألوان السماء الليلية + بيت كيفين وهوم ألون
+        theme: 'homealone',
+        layout: 'photo-right',
+        title: 'u alwasy have a way sneaking to the people hearts',
+        image: 'r3.jpg',
+        song: 'the c.mp4',
+        songCover: '',
+        songTitle: 'اقرب ',
+        songNote: '',
+        text: 'i dont know what the futer holds but\nit will e so cool if ur in that',
+        stickers: [
+          { icon: 'kevinFace', side: 'right', top: '8px', left: '10px', rotate: '-8deg', size: '48px' },
+          { icon: 'kevinHouse', side: 'left', bottom: '10px', left: '10px', rotate: '4deg', size: '62px' }
+        ]
+      },
+      {
+        // الصفحة 4: هاري بوتر (وشاح بالخلفية + شخصية هاري نفسه)
+        theme: 'harrypotter',
+        layout: 'vinyl-right',
+        title: '?my mom ask about u',
+        image: 'r5.jpg',
+        song: 'ha.mp4',
+        songCover: '',
+        songTitle: '',
+        songNote: 'انت تحبيني مو',
+        text: 'اريد اشيلج لذلك حكول\nوينغارديوم ليفيوسا',
+        stickers: [
+          { icon: 'harryChar', side: 'right', top: '6px', left: '8px', rotate: '-6deg', size: '62px' },
+          { icon: 'snitch', side: 'left', top: '10px', right: '12px', rotate: '12deg', size: '48px' },
+          { icon: 'wand', side: 'left', bottom: '10px', left: '12px', rotate: '-10deg', size: '46px' }
+        ]
+      },
+      {
+        // الصفحة 5: ثيم غامق + القطة السوداء (الرسالة تطلع كأنها كلام من القطة)
+        theme: 'darkcat',
+        layout: 'classic',
+        title: 'special',
+        image: 'r4.jpg',
+        song: 'Download (5).mp4',
+        songCover: '',
+        songTitle: 'ur my BF i love you 4ever ',
+        songNote: 'i really do',
+        text: 'خويههه ما ابين بالظلممه i meow you',
+        stickers: [
+          { icon: 'moon', side: 'left', top: '10px', right: '14px', rotate: '10deg', size: '42px' },
+          { icon: 'catPaw', side: 'left', bottom: '12px', left: '14px', rotate: '-15deg', size: '36px' }
+        ]
+      },
+      {
+        // الصفحة 6: برغندي + أونو + شنطة مدرسة + أسوار قلب نصين صغير (نص يمين ونص يسار)
+        theme: 'burgundy',
+        layout: 'reversed',
+        title: ' floor view 19 ',
+        image: 'r6.jpg',
+        song: 'Download (4).mp4',
+        songCover: '',
+        songTitle: '19',
+        songNote: 'there is no view could be butter then see you',
+        text: 'u have been the spark for the one full of scar \n the 19 floor stuck on me from then its just feel diffrent special like you',
+        stickers: [
+          { icon: 'unoReverse', side: 'right', top: '8px', left: '12px', rotate: '-12deg', size: '46px' },
+          { icon: 'schoolBag', side: 'right', top: '8px', right: '14px', rotate: '8deg', size: '46px' },
+          { icon: 'heartBraceletRight', side: 'right', bottom: '12px', left: '14px', rotate: '0deg', size: '34px' },
+          { icon: 'heartBraceletLeft', side: 'left', bottom: '12px', right: '14px', rotate: '0deg', size: '34px' }
+        ]
+      },
+      {
+        // الصفحة 7: بنفسجي دافئ + كاميليا بصفحة وروز بصفحة + باندا نايم + بطاطا حلوة ويقطين وفراشات
+        theme: 'warmpurple',
+        layout: 'photo-right',
+        title: 'you',
+        image: 'r7.jpg',
+        song: 'Download (7).mp4',
+        songCover: '',
+        songTitle: '1000 years',
+        songNote: 'love you for a 1000 more',
+        text: 'كل عام وانتِ بخير وصحه وسلامه وان شاء الله اشوفج باحسن واعلى المراتب واريحها\nوبقمه السعاده والفرح كل عام وانتِ بخير كل عام وانتِ لتقبيلي اقرب اوني لتل رهف ',
+        stickers: [
+          { icon: 'camellia', side: 'right', top: '8px', left: '10px', rotate: '-8deg', size: '48px' },
+          { icon: 'sleepingPanda', side: 'right', bottom: '8px', left: '10px', rotate: '0deg', size: '56px' },
+          { icon: 'rose', side: 'left', top: '8px', right: '12px', rotate: '8deg', size: '48px' },
+          { icon: 'sweetPotato', side: 'left', bottom: '10px', left: '10px', rotate: '-10deg', size: '40px' },
+          { icon: 'pumpkin', side: 'left', bottom: '10px', right: '14px', rotate: '8deg', size: '40px' },
+          { icon: 'butterfly', side: 'left', top: '42%', left: '8px', rotate: '-14deg', size: '38px' }
+        ]
+      }
+    ];
+
+    /* تعبئة عبارات الواجهة والظهر المحفورة */
+    document.getElementById('frontCoverTitle').textContent = COVER_CONFIG.frontTitle;
+    document.getElementById('frontCoverSub').textContent = COVER_CONFIG.frontSubtitle;
+    document.getElementById('backCoverTitle').textContent = COVER_CONFIG.backTitle;
+    document.getElementById('backCoverText').textContent = COVER_CONFIG.backText;
+
+    /* ==============================================================
+       5. إدارة الصوت التلقائية بدون أي زر
+       ============================================================== */
+    const bgMusic = document.getElementById('bgMusic');
+    const pageAudio = document.getElementById('pageAudio');
+    let isBookUnlocked = false;
+    let isBookOpen = false;
+    let isFlipping = false;
+    let currentPageIndex = 0;
+
+    function startBgMusic() {
+      bgMusic.play().catch(() => {
+        const unlockAudio = () => {
+          if (!(isBookOpen && isBookUnlocked)) bgMusic.play().catch(() => {});
+          document.removeEventListener('click', unlockAudio);
+          document.removeEventListener('touchstart', unlockAudio);
+          document.removeEventListener('keydown', unlockAudio);
+        };
+        document.addEventListener('click', unlockAudio, { once: true });
+        document.addEventListener('touchstart', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+      });
+    }
+    window.addEventListener('load', startBgMusic);
+
+    function playPageSong(songSrc) {
+      bgMusic.pause();
+      pageAudio.pause();
+      pageAudio.currentTime = 0;
+
+      const disc = document.querySelector('.vinyl-disc');
+      if (songSrc && songSrc.trim() !== '') {
+        pageAudio.src = songSrc;
+        pageAudio.play().catch(() => {});
+      } else {
+        pageAudio.removeAttribute('src');
+      }
+      if (disc) disc.classList.add('spinning');
+    }
+
+    /* ==============================================================
+       6. العداد التنازلي + بناء الصفحات وتقليبها
+       ============================================================== */
+    const targetDate = new Date(2026, 11, 6, 0, 0, 0).getTime();
+    const cdDays = document.getElementById('cdDays');
+    const cdHours = document.getElementById('cdHours');
+    const cdMinutes = document.getElementById('cdMinutes');
+    const cdSeconds = document.getElementById('cdSeconds');
+    const countdownDoneMsg = document.getElementById('countdownDoneMsg');
+    const openBookFrame = document.getElementById('openBookFrame');
+    const flipLeaf = document.getElementById('flipLeaf');
+    const rightPageContent = document.getElementById('rightPageContent');
+    const leftPageContent = document.getElementById('leftPageContent');
+    const rightStickers = document.getElementById('rightStickers');
+    const leftStickers = document.getElementById('leftStickers');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const pageIndicator = document.getElementById('pageIndicator');
+
+    function buildPhotoHTML(pageData) {
+      const inner = pageData.image
+        ? `<img src="${pageData.image}" alt="${pageData.title || 'صورة'}">`
+        : `<div class="photo-placeholder"><span>مكان الصورة</span><small>(يتغير الحجم تلقائياً)</small></div>`;
+      return `<div class="photo-card">${inner}</div>`;
+    }
+
+    function buildSongCardHTML(pageData) {
+      const coverInner = pageData.songCover
+        ? `<img src="${pageData.songCover}" alt="غلاف الأغنية">`
+        : `<svg viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="24" r="14" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="4" fill="#fff"/></svg>`;
+      return `
+        <div class="song-card">
+          <div class="album-vinyl-wrap">
+            <div class="vinyl-disc spinning"></div>
+            <div class="album-cover">${coverInner}</div>
+          </div>
+          <div class="song-text-area">
+            <div class="song-title-text">${pageData.songTitle || ''}</div>
+            <div class="song-note-text">${pageData.songNote || ''}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMessageHTML(pageData) {
+      if (pageData.theme === 'darkcat') {
+        return `
+          <div class="cat-speech-wrap">
+            <div class="cat-speech-bubble">
+              <p class="page-text">${pageData.text || ''}</p>
+            </div>
+            <div class="cat-speaker-icon">${STICKER_SVGS.blackCat}</div>
+          </div>
+        `;
+      }
+      return `<div class="message-box"><p class="page-text">${pageData.text || ''}</p></div>`;
+    }
+
+    function buildStickersHTML(stickers, side) {
+      if (!stickers || !stickers.length) return '';
+      return stickers
+        .filter((s) => s.side === side)
+        .map((s) => {
+          const size = s.size || '44px';
+          const posStyle = [
+            s.top ? `top:${s.top};` : '',
+            s.bottom ? `bottom:${s.bottom};` : '',
+            s.left ? `left:${s.left};` : '',
+            s.right ? `right:${s.right};` : '',
+            `width:${size};height:${size};`,
+            `transform:rotate(${s.rotate || '0deg'});`
+          ].join('');
+          let content = '';
+          if (STICKER_SVGS[s.icon]) {
+            content = STICKER_SVGS[s.icon];
+          } else if (/\.(png|jpe?g|webp|gif|svg)$/i.test(s.icon)) {
+            content = `<img src="${s.icon}" alt="sticker">`;
+          }
+          return `<span class="sticker-item" style="${posStyle}">${content}</span>`;
+        })
+        .join('');
+    }
+
+    function renderCurrentPage(autoPlaySong = true) {
+      const pageData = BOOK_PAGES[currentPageIndex];
+      if (!pageData) return;
+
+      openBookFrame.setAttribute('data-theme', pageData.theme || 'engineer');
+
+      const titleHTML = `<h2 class="page-title">${pageData.title || ''}</h2>`;
+      const photoHTML = buildPhotoHTML(pageData);
+      const songHTML = buildSongCardHTML(pageData);
+      const msgHTML = buildMessageHTML(pageData);
+      const numHTML = `<div class="page-number">- ${currentPageIndex + 1} / ${BOOK_PAGES.length} -</div>`;
+
+      const layout = pageData.layout || 'classic';
+      let rightHTML = '', leftHTML = '';
+
+      if (layout === 'reversed') {
+        rightHTML = `${photoHTML}${songHTML}${numHTML}`;
+        leftHTML = `${titleHTML}${msgHTML}`;
+      } else if (layout === 'vinyl-right') {
+        rightHTML = `${titleHTML}${songHTML}${msgHTML}`;
+        leftHTML = `${photoHTML}${numHTML}`;
+      } else if (layout === 'photo-right') {
+        rightHTML = `${titleHTML}${photoHTML}`;
+        leftHTML = `${songHTML}${msgHTML}${numHTML}`;
+      } else {
+        rightHTML = `${titleHTML}${msgHTML}${numHTML}`;
+        leftHTML = `${photoHTML}${songHTML}`;
+      }
+
+      rightPageContent.innerHTML = rightHTML;
+      leftPageContent.innerHTML = leftHTML;
+      rightStickers.innerHTML = buildStickersHTML(pageData.stickers, 'right');
+      leftStickers.innerHTML = buildStickersHTML(pageData.stickers, 'left');
+
+      pageIndicator.textContent = `صفحة ${currentPageIndex + 1} / ${BOOK_PAGES.length}`;
+      prevPageBtn.disabled = currentPageIndex === 0;
+      nextPageBtn.disabled = currentPageIndex >= BOOK_PAGES.length - 1;
+
+      if (autoPlaySong && isBookOpen && isBookUnlocked) {
+        playPageSong(pageData.song);
+      }
+    }
+
+    function flipToPage(direction) {
+      if (isFlipping) return;
+      const targetIndex = currentPageIndex + direction;
+      if (targetIndex < 0 || targetIndex >= BOOK_PAGES.length) return;
+
+      isFlipping = true;
+      flipLeaf.classList.remove('flip-next', 'flip-prev');
+      void flipLeaf.offsetWidth;
+      flipLeaf.classList.add(direction > 0 ? 'flip-next' : 'flip-prev');
+
+      setTimeout(() => {
+        currentPageIndex = targetIndex;
+        renderCurrentPage(true);
+      }, 280);
+
+      setTimeout(() => {
+        flipLeaf.classList.remove('flip-next', 'flip-prev');
+        isFlipping = false;
+      }, 630);
+    }
+
+    function unlockBookPages() {
+      if (isBookUnlocked) return;
+      isBookUnlocked = true;
+      openBookFrame.classList.add('unlocked');
+      prevPageBtn.classList.add('show');
+      nextPageBtn.classList.add('show');
+      pageIndicator.classList.add('show');
+      renderCurrentPage(isBookOpen);
+    }
+
+    prevPageBtn.addEventListener('click', () => flipToPage(-1));
+    nextPageBtn.addEventListener('click', () => flipToPage(1));
+
+    function updateCountdown() {
+      const diff = targetDate - Date.now();
+      if (TEST_UNLOCK_NOW || diff <= 0) {
+        cdDays.textContent = cdHours.textContent = cdMinutes.textContent = cdSeconds.textContent = '00';
+        countdownDoneMsg.style.display = 'block';
+        unlockBookPages();
+        return;
+      }
+      cdDays.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      cdHours.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      cdMinutes.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      cdSeconds.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /* ==============================================================
+       7. نظام الأسئلة وفتح الدفتر وإظهار ظهر الدفتر عند الإغلاق
+       ============================================================== */
+    const openNotebookBtn = document.getElementById('openNotebookBtn');
+    const openBookContainer = document.getElementById('openBookContainer');
+    const backCoverView = document.getElementById('backCoverView');
+    const returnFrontBtn = document.getElementById('returnFrontBtn');
+    const closeBookBtn = document.getElementById('closeBookBtn');
+    const questionsModal = document.getElementById('questionsModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const stepIndicator = document.getElementById('stepIndicator');
+    const stepCounter = document.getElementById('stepCounter');
+    const stepsContainer = document.getElementById('stepsContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    let currentStep = 0;
+
+    QUIZ_CONFIG.forEach((item, index) => {
+      const dot = document.createElement('span');
+      dot.className = 'step-dot' + (index === 0 ? ' active' : '');
+      stepIndicator.appendChild(dot);
+
+      const stepDiv = document.createElement('div');
+      stepDiv.className = 'question-step' + (index === 0 ? ' active' : '');
+      stepDiv.innerHTML = `<label for="quiz-input-${index}">${item.question}</label><input type="text" id="quiz-input-${index}" placeholder="اكتب الإجابة هنا..." autocomplete="off" />`;
+      stepsContainer.appendChild(stepDiv);
+    });
+
+    const steps = document.querySelectorAll('.question-step');
+    const dots = document.querySelectorAll('.step-dot');
+
+    function normalizeText(text) {
+      return text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+    }
+
+    function updateStepView() {
+      steps.forEach((step, idx) => step.classList.toggle('active', idx === currentStep));
+      dots.forEach((dot, idx) => {
+        dot.classList.remove('active', 'done');
+        if (idx < currentStep) dot.classList.add('done');
+        if (idx === currentStep) dot.classList.add('active');
+      });
+      stepCounter.textContent = `السؤال ${currentStep + 1} من ${QUIZ_CONFIG.length}`;
+      prevBtn.classList.toggle('btn-hidden', currentStep === 0);
+      nextBtn.textContent = currentStep === QUIZ_CONFIG.length - 1 ? 'افتح الدفتر' : 'التالي';
+      errorMsg.textContent = '';
+      const activeInput = steps[currentStep].querySelector('input');
+      if (activeInput) { activeInput.classList.remove('error'); setTimeout(() => activeInput.focus(), 80); }
+    }
+
+    function openModal() {
+      currentStep = 0;
+      updateStepView();
+      questionsModal.classList.add('active');
+      questionsModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      questionsModal.classList.remove('active');
+      questionsModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function triggerOpenBookAnimation() {
+      closeModal();
+      openNotebookBtn.classList.add('opening');
+      setTimeout(() => {
+        openNotebookBtn.classList.add('hidden');
+        openNotebookBtn.classList.remove('opening');
+        openBookContainer.classList.add('visible');
+        openBookContainer.setAttribute('aria-hidden', 'false');
+        isBookOpen = true;
+        if (isBookUnlocked) {
+          playPageSong(BOOK_PAGES[currentPageIndex].song);
+        }
+      }, 420);
+    }
+
+    closeBookBtn.addEventListener('click', () => {
+      openBookContainer.classList.remove('visible');
+      openBookContainer.setAttribute('aria-hidden', 'true');
+      isBookOpen = false;
+      pageAudio.pause();
+      bgMusic.play().catch(() => {});
+      backCoverView.classList.remove('hidden');
+    });
+
+    function showFrontCover() {
+      backCoverView.classList.add('hidden');
+      openNotebookBtn.classList.remove('hidden');
+    }
+    backCoverView.addEventListener('click', showFrontCover);
+    returnFrontBtn.addEventListener('click', (e) => { e.stopPropagation(); showFrontCover(); });
+
+    openNotebookBtn.addEventListener('click', openModal);
+    openNotebookBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(); } });
+    closeModalBtn.addEventListener('click', closeModal);
+    questionsModal.addEventListener('click', (e) => { if (e.target === questionsModal) closeModal(); });
+    prevBtn.addEventListener('click', () => { if (currentStep > 0) { currentStep--; updateStepView(); } });
+
+    function handleNext() {
+      const activeInput = steps[currentStep].querySelector('input');
+      const userVal = normalizeText(activeInput.value);
+      if (!userVal) { activeInput.classList.add('error'); errorMsg.textContent = 'يرجى كتابة الإجابة قبل المتابعة'; activeInput.focus(); return; }
+      const validAnswers = QUIZ_CONFIG[currentStep].acceptedAnswers.map(normalizeText);
+      if (!validAnswers.includes(userVal)) { activeInput.classList.add('error'); errorMsg.textContent = 'الإجابة غير صحيحة، حاول مرة أخرى'; activeInput.focus(); return; }
+      if (currentStep < QUIZ_CONFIG.length - 1) { currentStep++; updateStepView(); }
+      else { triggerOpenBookAnimation(); }
+    }
+
+    nextBtn.addEventListener('click', handleNext);
+    document.getElementById('questionsForm').addEventListener('submit', (e) => { e.preventDefault(); handleNext(); });
+    steps.forEach((step) => {
+      const input = step.querySelector('input');
+      input.addEventListener('input', () => { input.classList.remove('error'); errorMsg.textContent = ''; });
+    });
+
+    /* 8. أنيميشن تساقط الثلج */
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = window.innerWidth < 600 ? 50 : 95;
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3.2 + 1.4,
+        speedY: Math.random() * 1.2 + 0.5,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.6 + 0.35
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const flake of snowflakes) {
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+        ctx.fill();
+        flake.y += flake.speedY;
+        flake.x += flake.speedX;
+        if (flake.y > canvas.height) { flake.y = -5; flake.x = Math.random() * canvas.width; }
+        if (flake.x > canvas.width) flake.x = 0;
+        if (flake.x < 0) flake.x = canvas.width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    resizeCanvas();
+    drawSnow();
+    window.addEventListener('resize', resizeCanvas);
+  </script>
+</body>
+</html>
